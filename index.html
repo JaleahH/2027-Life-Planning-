@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#477f7c">
+<title>2027 Life Planner</title>
+<style>
+:root {
+  --teal:#477f7c;
+  --dark:#315f60;
+  --mint:#e5f0ee;
+  --bg:#f4f7f6;
+  --grey:#687776;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:18px;
+  background:var(--bg);
+  color:#263b3b;
+  font-family:Arial,sans-serif;
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+h1 {color:var(--dark);font-size:25px}
+h2 {color:var(--dark)}
+nav {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  margin:20px 0;
+}
+nav button,.btn {
+  background:var(--teal);
+  color:white;
+  border:0;
+  padding:12px 7px;
+  border-radius:10px;
+}
+nav button.active {background:var(--dark)}
+.card {
+  background:white;
+  padding:17px;
+  border-radius:16px;
+  margin-bottom:13px;
+  box-shadow:0 2px 9px #0000000b;
+}
+section {display:none}
+section.active {display:block}
+input,textarea,select {
+  width:100%;
+  padding:12px;
+  margin:7px 0;
+  border:1px solid #dce5e2;
+  border-radius:9px;
+  font:inherit;
+}
+textarea {min-height:120px}
+.entry {
+  background:var(--mint);
+  padding:11px;
+  margin:8px 0;
+  border-radius:9px;
+  overflow-wrap:anywhere;
+}
+.entry button {margin:5px 3px 0 0}
+.muted {color:var(--grey);font-size:13px}
+.quote {font-style:italic;color:var(--dark)}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>2027 Life Planner ♡</h1>
+<p class="muted">A fresh chapter. A new direction.</p>
+</div>
+<div style="font-size:35px;color:#477f7c">✿</div>
+</header>
+
+<nav id="nav">
+<button onclick="show('today',this)" class="active">☀ Today</button>
+<button onclick="show('planner',this)">▦ Planner</button>
+<button onclick="show('countdowns',this)">◷ Countdowns</button>
+<button onclick="show('journal',this)">♡ Journal</button>
+<button onclick="show('newme',this)">✧ New Me</button>
+<button onclick="show('guard',this)">✦ Guard Prep</button>
+<button onclick="show('recipes',this)">♨ Recipes</button>
+</nav>
+
+<section id="today" class="active">
+<div class="card">
+<h2>Today</h2>
+<p id="todayDate"></p>
+<h3>Daily Bible Verse</h3>
+<p id="verse"></p>
+<p class="muted" id="reference"></p>
+<h3>Daily Motivation</h3>
+<p class="quote" id="quote"></p>
+</div>
+<div class="card">
+<h3>My To-Dos</h3>
+<input id="taskInput" placeholder="Add something to do">
+<button class="btn" onclick="add('tasks','taskInput')">Add task</button>
+<div id="tasks"></div>
+</div>
+</section>
+
+<section id="planner">
+<div class="card">
+<h2>My Planner</h2>
+<h3>School & Everyday Tasks</h3>
+<input id="planInput" placeholder="Add a task">
+<button class="btn" onclick="add('plans','planInput')">Add</button>
+<div id="plans"></div>
+<h3>Senior Year To-Dos</h3>
+<input id="seniorInput" placeholder="Add a senior year task">
+<button class="btn" onclick="add('senior','seniorInput')">Add</button>
+<div id="senior"></div>
+<h3>Calendar</h3>
+<input type="date" id="calendarDate">
+</div>
+</section>
+
+<section id="countdowns">
+<div class="card">
+<h2>My Countdowns</h2>
+<input id="eventName" placeholder="Event name">
+<input id="eventDate" type="date">
+<button class="btn" onclick="addEvent()">Add countdown</button>
+<div id="events"></div>
+</div>
+</section>
+
+<section id="journal">
+<div class="card">
+<h2>Daily Journal</h2>
+<label>Select a date</label>
+<input type="date" id="journalDate" min="2027-01-01" max="2027-12-31">
+<label>How am I feeling? (Optional)</label>
+<select id="mood">
+<option value="">Skip mood check</option>
+<option>Great</option>
+<option>Good</option>
+<option>Okay</option>
+<option>Low</option>
+<option>Not sure</option>
+</select>
+<textarea id="journalText" placeholder="Write about your day..."></textarea>
+<button class="btn" onclick="saveJournal()">Save Journal Entry</button>
+<p id="journalStatus" class="muted"></p>
+</div>
+</section>
+
+<section id="newme">
+<div class="card">
+<h2>New Me ✨</h2>
+<h3>My Goals</h3>
+<input id="goalInput" placeholder="Write a goal">
+<button class="btn" onclick="add('goals','goalInput')">Add Goal</button>
+<div id="goals"></div>
+<h3>My Habits</h3>
+<input id="habitInput" placeholder="Add a habit">
+<button class="btn" onclick="add('habits','habitInput')">Add Habit</button>
+<div id="habits"></div>
+<h3>My Vision List</h3>
+<textarea id="vision" placeholder="What do I want my 2027 to look like?"></textarea>
+<button class="btn" onclick="saveText('vision')">Save Vision</button>
+<h3>Monthly Reflections</h3>
+<input type="month" id="reflectionMonth" value="2027-01">
+<textarea id="reflection" placeholder="What did I learn this month?"></textarea>
+<button class="btn" onclick="saveReflection()">Save Reflection</button>
+</div>
+</section>
+
+<section id="guard">
+<div class="card">
+<h2>Army National Guard Preparation</h2>
+<h3>Preparation Checklist</h3>
+<input id="guardInput" placeholder="Add checklist item">
+<button class="btn" onclick="add('guardList','guardInput')">Add</button>
+<div id="guardList"></div>
+<h3>Fitness Log</h3>
+<textarea id="fitness" placeholder="Record your fitness activities and progress"></textarea>
+<button class="btn" onclick="saveText('fitness')">Save Fitness Log</button>
+<h3>Study Tracker</h3>
+<textarea id="study" placeholder="Record what you studied"></textarea>
+<button class="btn" onclick="saveText('study')">Save Study Notes</button>
+</div>
+</section>
+
+<section id="recipes">
+<div class="card">
+<h2>My Recipe Box ♡</h2>
+<label>Recipe Folder</label>
+<select id="recipeCategory">
+<option>Dinner</option>
+<option>Dessert</option>
+<option>Snack</option>
+<option>Other</option>
+</select>
+<input id="recipeName" placeholder="Recipe name">
+<textarea id="recipeNotes" placeholder="Ingredients and instructions"></textarea>
+<button class="btn" onclick="addRecipe()">Save Recipe</button>
+<div id="recipesList"></div>
+<h3>Want to Try</h3>
+<input id="wantInput" placeholder="Recipe I want to try">
+<button class="btn" onclick="add('want','wantInput')">Add to list</button>
+<div id="want"></div>
+</div>
+</section>
+
+<div class="card">
+<h3>Backup My Planner</h3>
+<p class="muted">Save a copy of your entries to keep them safe.</p>
+<button class="btn" onclick="backup()">Export Backup</button>
+<p class="muted">Restore a previous backup:</p>
+<input type="file" accept=".json" onchange="restore(this)">
+</div>
+
+<script>
+const defaults={
+ tasks:[],plans:[],senior:[],events:[],
+ goals:[],habits:[],guardList:[],
+ journal:{},reflections:{},recipes:[],want:[],
+ vision:"",fitness:"",study:""
+};
+let data;
+try {
+ data={...defaults,...JSON.parse(localStorage.getItem("life2027")||"{}")};
+} catch(e) {data={...defaults};}
+
+function save(){
+ localStorage.setItem("life2027",JSON.stringify(data));
+}
+function show(id,button){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(key){
+ const el=document.getElementById(key);
+ if(!el)return;
+ el.innerHTML="";
+ (data[key]||[]).forEach((item,i)=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  div.innerHTML=`${item.done?"☑":"☐"} ${esc(item.text)}
+  <div>
+  <button class="btn" onclick="toggle('${key}',${i})">Check</button>
+  <button class="btn" onclick="edit('${key}',${i})">Edit</button>
+  <button class="btn" onclick="remove('${key}',${i})">Delete</button>
+  </div>`;
+  el.appendChild(div);
+ });
+}
+function add(key,id){
+ const input=document.getElementById(id);
+ if(!input.value.trim())return;
+ data[key].push({text:input.value.trim(),done:false});
+ input.value="";
+ save();render(key);
+}
+function toggle(key,i){
+ data[key][i].done=!data[key][i].done;
+ save();render(key);
+}
+function edit(key,i){
+ const v=prompt("Edit entry:",data[key][i].text);
+ if(v!==null&&v.trim()){
+ data[key][i].text=v.trim();save();render(key);
+ }
+}
+function remove(key,i){
+ if(confirm("Delete this entry?")){
+ data[key].splice(i,1);save();render(key);
+ }
+}
+function addEvent(){
+ if(!eventName.value.trim()||!eventDate.value)return;
+ data.events.push({text:eventName.value,date:eventDate.value});
+ eventName.value="";eventDate.value="";
+ save();renderEvents();
+}
+function renderEvents(){
+ events.innerHTML="";
+ data.events.forEach((e,i)=>{
+ let days=Math.ceil((new Date(e.date)-new Date())/86400000);
+ let d=document.createElement("div");
+ d.className="entry";
+ d.textContent=e.text+" · "+(days<0?"Passed":days===0?"Today":days+" days to go");
+ let b=document.createElement("button");
+ b.className="btn";b.textContent="Delete";
+ b.onclick=()=>{data.events.splice(i,1);save();renderEvents()};
+ d.appendChild(b);events.appendChild(d);
+ });
+}
+function saveJournal(){
+ const k=journalDate.value;
+ if(!k)return;
+ data.journal[k]={mood:mood.value,text:journalText.value};
+ save();journalStatus.textContent="Journal entry saved!";
+}
+function saveText(key){
+ data[key]=document.getElementById(key).value;
+ save();alert("Saved!");
+}
+function saveReflection(){
+ data.reflections[reflectionMonth.value]=reflection.value;
+ save();alert("Reflection saved!");
+}
+function addRecipe(){
+ if(!recipeName.value.trim())return;
+ data.recipes.push({name:recipeName.value,category:recipeCategory.value,notes:recipeNotes.value,favorite:false});
+ recipeName.value="";recipeNotes.value="";
+ save();renderRecipes();
+}
+function renderRecipes(){
+ recipesList.innerHTML="";
+ data.recipes.forEach((r,i)=>{
+ let d=document.createElement("div");d.className="entry";
+ d.textContent=r.category+" · "+r.name+" · "+r.notes;
+ let f=document.createElement("button");f.className="btn";
+ f.textContent=r.favorite?"★ Favorite":"☆ Favorite";
+ f.onclick=()=>{r.favorite=!r.favorite;save();renderRecipes()};
+ let x=document.createElement("button");x.className="btn";x.textContent="Delete";
+ x.onclick=()=>{data.recipes.splice(i,1);save();renderRecipes()};
+ d.append(f,x);recipesList.append(d);
+ });
+}
+function backup(){
+ const a=document.createElement("a");
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);
+ a.download="2027-life-planner-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function restore(input){
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ data={...defaults,...JSON.parse(reader.result)};
+ save();location.reload();
+ }catch(e){alert("Backup file could not be read.");}
+ };
+ if(input.files[0])reader.readAsText(input.files[0]);
+}
+const verses=[
+["Genesis 1:1","In the beginning God created the heaven and the earth."],
+["Psalm 23:1","The LORD is my shepherd; I shall not want."],
+["Proverbs 3:5","Trust in the LORD with all thine heart."],
+["Philippians 4:13","I can do all things through Christ which strengtheneth me."],
+["Psalm 46:10","Be still, and know that I am God."],
+["Isaiah 40:31","They that wait upon the LORD shall renew their strength."],
+["Matthew 5:16","Let your light so shine before men."]
+];
+const quotes=[
+"Small steps still move you forward.",
+"You can begin again, one choice at a time.",
+"Keep showing up for the life you are building.",
+"Progress is made in ordinary moments.",
+"Give today your honest effort.",
+"Your future is shaped by what you practice today."
+];
+let day=Math.floor((new Date()-new Date("2027-01-01"))/86400000);
+day=Math.max(0,day);
+let v=verses[day%verses.length];
+todayDate.textContent=new Date().toDateString();
+verse.textContent="“"+v[1]+"”";
+reference.textContent=v[0]+" · KJV";
+quote.textContent="“"+quotes[day%quotes.length]+"”";
+journalDate.value="2027-01-01";
+data.vision=data.vision||"";
+vision.value=data.vision;
+fitness.value=data.fitness;
+study.value=data.study;
+Object.keys({tasks:1,plans:1,senior:1,goals:1,habits:1,guardList:1,want:1}).forEach(render);
+renderEvents();renderRecipes();
+</script>
+</body>
+</html>
